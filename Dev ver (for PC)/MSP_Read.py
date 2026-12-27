@@ -109,12 +109,11 @@ def parse_gps(p):
     }
 
 def parse_analog(p):
-    if len(p) < 5:
+    if len(p) < 7:
         return None, None, None
-    vbat_raw, current_raw, rssi_raw = struct.unpack("<BHH", p[:5])
-    vbat = vbat_raw / 10.0          # V
-    current = current_raw / 100.0   # A
-    rssi = rssi_raw                 # 0 ~ 1023
+    vbat_raw, mah_drawn, rssi, amps_raw = struct.unpack("<BHHh", p[:7])
+    vbat = vbat_raw / 10.0       # V
+    current = amps_raw / 100.0   # A
     return vbat, current, rssi
 
 def parse_home(p):
