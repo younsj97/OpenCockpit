@@ -542,7 +542,7 @@ def render_mfd_dynamic(pitch, roll, yaw, v_speed, alt, speed_3d, sats, course, v
     dynamic_surface.fill((0,0,0,0))
 
     draw_attitude_circle(dynamic_surface, pitch, roll)
-    draw_speed_gauge_dynamic(dynamic_surface, speed_3d)
+    draw_speed_gauge_dynamic(dynamic_surface, speed_3d * 3.6) # Convert m/s to km/h
     draw_alt_gauge_dynamic(dynamic_surface, alt)
     draw_heading_dynamic(dynamic_surface, yaw, sats, course, speed_3d)
 
@@ -662,7 +662,7 @@ if __name__ == "__main__":
         roll  = math.sin(dt * 1.5) * 10
         yaw = 45 + math.sin(dt * 0.2) * 180
         alt = 250 + math.sin(dt * 1 + 1) * 30
-        speed_3d = 110 + math.sin(dt * 1 + 1) * -20
+        speed_3d = 30 + math.sin(dt * 1 + 1) * -5
         sats = 10 + int((math.sin(dt * 0.2) + 1) * 5)
         course = 45 + (int(math.sin(dt * 0.2) * 180 % 360))
         vbat = 15.8 + (math.sin(dt * 1) * 1)

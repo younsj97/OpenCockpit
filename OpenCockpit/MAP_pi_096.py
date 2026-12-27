@@ -114,23 +114,6 @@ updated_cache = None
 last_heading = None
 has_good_gps = False
 
-# ---------------------------- Heading Calculation Variables ----------------------------
-last_lat = None
-last_lon = None
-current_calculated_heading = 0.0
-
-# Set movement threshhold
-MOVE_THRESHOLD = 0.00001
-
-# Heading angle calculation function
-def calculate_bearing(lat1, lon1, lat2, lon2):
-
-    d_lon = lon2 - lon1
-    d_lat = lat2 - lat1
-    
-    angle = math.degrees(math.atan2(d_lon, d_lat))
-    return (angle + 360) % 360
-
 # ---------------------------- Heading Fusion Variables ----------------------------
 
 heading_offset = None   # GPS course와 yaw의 차이

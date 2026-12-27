@@ -414,10 +414,10 @@ def render_hud(pitch, roll, yaw, v_speed, alt, speed_3d, sats, course, vbat, cur
         draw_center_crosshair()
 
         # Draw 3D speed meter (left side of HUD)
-        draw_speedmeter(speed_3d)
+        draw_speedmeter(speed_3d * 3.6)
 
         # 3D speed text (left side of HUD)
-        draw_text(f"{int(speed_3d)}", CENTER_X - 42, CENTER_Y, align="right")
+        draw_text(f"{int(speed_3d * 3.6)}", CENTER_X - 42, CENTER_Y, align="right")
 
         # Draw altitude meter (right side of HUD)
         draw_altmeter(alt)
@@ -528,7 +528,7 @@ if __name__ == "__main__":
         roll  = math.sin(dt * 1.5) * 10
         yaw = 45 + math.sin(dt * 0.2) * 180
         alt = 250 + math.sin(dt * 1 + 1) * 30
-        speed_3d = 110 + math.sin(dt * 1 + 1) * -20
+        speed_3d = 30 + math.sin(dt * 1 + 1) * -5
         sats = 10 + int((math.sin(dt * 0.2) + 1) * 5)
         course = 45 + (int(math.sin(dt * 0.2) * 180 % 360))
         vbat = 15.8 + (math.sin(dt * 1) * 1)

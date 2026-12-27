@@ -162,7 +162,7 @@ def virtual_MSP_data():
     alt = 250 + math.sin(dt * 1 + 1) * 30
     lon = 127.40603 + math.sin(dt * 0.4 + 1) * 0.01
     lat = 36.45325 + math.sin(dt * 0.4) * 0.01
-    speed_3d = 110 + math.sin(dt * 1 + 1) * -20
+    speed_3d = 30 + math.sin(dt * 1 + 1) * -5
     speed = 25.0 + math.sin(dt) * 5   # m/s
     sats = 10 + int((math.sin(dt * 0.2) + 1) * 5)
     course = - (int(dt * 23 + 10) % 360)
