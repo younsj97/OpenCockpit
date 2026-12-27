@@ -111,32 +111,34 @@ def calculate_bearing(lat1, lon1, lat2, lon2):
     angle = math.degrees(math.atan2(d_lon, d_lat))
     return (angle + 360) % 360
 
+# ---------------------------- Heading Fusion Variables ----------------------------
+
+heading_offset = None   # GPS course와 yaw의 차이
+last_yaw = None
+
+def wrap180(a):
+    return (a + 180) % 360 - 180
+
+def fused_heading(yaw, course, speed, sats):
+    global heading_offset, last_yaw
+    turn = 0 if last_yaw is None else abs(wrap180(yaw - last_yaw))
+    last_yaw = yaw
+
+    # 충분한 속도로, 급선회가 아닐 때만 GPS로 보정
+    if sats >= 6 and speed > 3.0 and turn <= 2:
+        target = wrap180(course - yaw)
+        if heading_offset is None:
+            heading_offset = target
+        else:
+            heading_offset += wrap180(target - heading_offset) / 30
+
+    return (yaw + (heading_offset or 0)) % 360
+
 # ---------------------------- Draw MAP and rotate function ----------------------------
-def draw_MAP(lat, lon, yaw, sats, course):
-    global updated_cache, last_heading, has_good_gps, last_lat, last_lon, current_calculated_heading
+def draw_MAP(lat, lon, yaw, sats, course, speed):
+    global updated_cache, last_heading
 
-    # Calculate heading from GPS movement
-    if last_lat is not None and last_lon is not None:
-
-        dist = math.sqrt((lat - last_lat)**2 + (lon - last_lon)**2)
-        
-        if dist > MOVE_THRESHOLD:
-            current_calculated_heading = calculate_bearing(last_lat, last_lon, lat, lon)
-
-    # Update last position
-    last_lat, last_lon = lat, lon
-
-    # Heading data source selection
-    if sats >= 6:
-        has_good_gps = True
-
-    if has_good_gps:
-        heading = current_calculated_heading
-    else:
-        heading = yaw
-
-    if heading is None:
-        heading = last_heading
+    heading = fused_heading(yaw, course, speed, sats)
 
     # Set heading step
     HEADING_STEP = 1.0
@@ -190,10 +192,10 @@ def draw_text(text, x, y, align="left", font=font, color=BLACK):
     screen.blit(surf, rect)
 
 # Render MAP function
-def render_map(yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir):
+def render_map(yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir):
 
     # Map rendering logic here
-    draw_MAP(lat, lon, yaw, sats, course)
+    draw_MAP(lat, lon, yaw, sats, course, speed)
 
     # Draw crosshair
     draw_crosshair(screen)
@@ -222,6 +224,7 @@ def main(msp_data):
         lon = msp_data["lon"] if msp_data["lon"] is not None else (MAP_LON_LEFT + MAP_LON_RIGHT) / 2
         v_speed = msp_data["v_speed"] if msp_data["v_speed"] is not None else 0.0
         speed_3d = msp_data["speed_3d"] if msp_data["speed_3d"] is not None else 0.0
+        speed = msp_data["speed"] if msp_data["speed"] is not None else 0.0
         sats = msp_data["sats"] if msp_data["sats"] is not None else 0
         course = msp_data["course"] if msp_data["course"] is not None else 0
         vbat = msp_data["vbat"] if msp_data["vbat"] is not None else 0.0
@@ -230,7 +233,7 @@ def main(msp_data):
         home_dir = msp_data["home_dir"] if msp_data["home_dir"] is not None else 0
 
         # Render MAP
-        render_map(yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir)
+        render_map(yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir)
 
         pygame.display.flip()
 
@@ -251,6 +254,7 @@ if __name__ == "__main__":
         lon = (MAP_LON_LEFT + MAP_LON_RIGHT) / 2 + math.sin(dt * 0.4 + 1) * 0.01
         lat = (MAP_LAT_TOP + MAP_LAT_BOTTOM) / 2 + math.sin(dt * 0.4) * 0.01
         speed_3d = 110 + math.sin(dt * 1 + 1) * -20
+        speed = 25.0 + math.sin(dt) * 5   # m/s
         sats = 5 + int((math.sin(dt * 0.5) * 3))
         course = - (int(dt * 23 + 10) % 360)
         vbat = 15.8 + (math.sin(dt * 1) * 1)
@@ -258,7 +262,7 @@ if __name__ == "__main__":
         home_dist = 512 + int(math.sin(dt * 1) * 5)
         home_dir = (int(dt * 10) % 360)
 
-        return yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir
+        return yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir
     
     # Main loop with virtual MSP data values
     while True:
@@ -270,7 +274,7 @@ if __name__ == "__main__":
                 sys.exit()
 
         # Get virtual MSP data values
-        yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir = virtual_MSP_data()
+        yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir = virtual_MSP_data()
 
         # Key controls for testing
         keys = pygame.key.get_pressed()
@@ -288,7 +292,7 @@ if __name__ == "__main__":
             course -= 2
 
         # Render MAP
-        render_map(yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir)
+        render_map(yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir)
 
         print(sats)
         
