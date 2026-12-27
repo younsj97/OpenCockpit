@@ -9,7 +9,6 @@ import busio
 import numpy as np
 
 # Import display modules
-import HUD_pi_114
 import HUD_pi_085
 import MFD_pi_096
 import MAP_pi_096
@@ -50,7 +49,6 @@ DISPLAY_HARDWARE_MAP = {
 
 # Mapping module file names to entered module names
 MODULE_MAP = {
-    "HUD_1.14": HUD_pi_114,
     "HUD_0.85": HUD_pi_085,
     "MFD_0.96": MFD_pi_096,
     "MAP_0.96": MAP_pi_096,
@@ -207,7 +205,7 @@ def display_loop(module, disp, width, height, fps=HIGH_FPS):
         elif hasattr(module, "render_info_dynamic"):
             module.render_info_dynamic(vbat, current, rssi, throttle)
 
-        if module == HUD_pi_114 or module == HUD_pi_085:    # Flip screen horizontally (reflect screen)
+        if module == HUD_pi_085:    # Flip screen horizontally (reflect screen)
             display_surface = pygame.transform.flip(module.screen, True, False)
         elif module == MFD_pi_096 or module == INFO_pi_096:  # Set surface order and send to display
             module.screen.blit(module.background_surface, (0,0))    # bottom surface
