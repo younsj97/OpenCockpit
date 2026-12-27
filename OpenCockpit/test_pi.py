@@ -1,4 +1,3 @@
-import HUD_pi_114
 import HUD_pi_085
 import MFD_pi_096
 import MAP_pi_096
@@ -15,14 +14,11 @@ def start_MSP_reading():
 start_MSP_reading()
 time.sleep(1)
 
-# HUD 1.14인치 메인 루프
-HUD_pi_114.main(MSP_Read_pi.data)
-
 # HUD 0.85인치 메인 루프
-#HUD_pi_085.main(MSP_Read.data)
+HUD_pi_085.main(MSP_Read_pi.data)
 
 # MFD 0.96인치 메인 루프
-#MFD_pi_096.main(MSP_Read.data)
+#MFD_pi_096.main(MSP_Read_pi.data)
 
 # MAP 0.96인치 메인 루프
-#MAP_pi_096.main(MSP_Read.data)
+#MAP_pi_096.main(MSP_Read_pi.data)
