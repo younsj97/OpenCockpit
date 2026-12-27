@@ -163,6 +163,7 @@ def virtual_MSP_data():
     lon = 127.40603 + math.sin(dt * 0.4 + 1) * 0.01
     lat = 36.45325 + math.sin(dt * 0.4) * 0.01
     speed_3d = 110 + math.sin(dt * 1 + 1) * -20
+    speed = 25.0 + math.sin(dt) * 5   # m/s
     sats = 10 + int((math.sin(dt * 0.2) + 1) * 5)
     course = - (int(dt * 23 + 10) % 360)
     vbat = 15.4 + (math.sin(dt * 1) * -0.5)
@@ -171,7 +172,7 @@ def virtual_MSP_data():
     throttle = 1700 + math.sin(dt * 1) * 200
     home_dist = 512 + int(math.sin(dt * 1) * 5)
     home_dir = 45 + (int(dt * 10) % 360)
-    return pitch, roll, yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, rssi, throttle, home_dist, home_dir
+    return pitch, roll, yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, rssi, throttle, home_dist, home_dir
 
 # Thread target: render and draw display loop for each module
 def display_loop(module, disp, width, height, fps=HIGH_FPS):
@@ -194,7 +195,7 @@ def display_loop(module, disp, width, height, fps=HIGH_FPS):
         clock.tick(fps)
 
         # get virtual data for testing
-        pitch, roll, yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, rssi, throttle, home_dist, home_dir = virtual_MSP_data()
+        pitch, roll, yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, rssi, throttle, home_dist, home_dir = virtual_MSP_data()
 
         # Call rendering function by module
         if hasattr(module, "render_hud"):
@@ -202,7 +203,7 @@ def display_loop(module, disp, width, height, fps=HIGH_FPS):
         elif hasattr(module, "render_mfd_dynamic"):
             module.render_mfd_dynamic(pitch, roll, yaw, v_speed, alt, speed_3d, sats, course, vbat, current, home_dist, home_dir)
         elif hasattr(module, "render_map"):
-            module.render_map(yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir)
+            module.render_map(yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir)
         elif hasattr(module, "render_info_dynamic"):
             module.render_info_dynamic(vbat, current, rssi, throttle)
 

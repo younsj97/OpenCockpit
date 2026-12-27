@@ -182,6 +182,7 @@ def display_loop(module, disp, width, height, fps):
         lon = snap["lon"] if snap["lon"] is not None else 127.40603
         v_speed = snap["v_speed"] if snap["v_speed"] is not None else 0.0
         speed_3d = snap["speed_3d"] if snap["speed_3d"] is not None else 0.0
+        speed = snap["speed"] if snap["speed"] is not None else 0.0
         sats = snap["sats"] if snap["sats"] is not None else 0
         course = snap["course"] if snap["course"] is not None else 0
         vbat = snap["vbat"] if snap["vbat"] is not None else 0.0
@@ -197,7 +198,7 @@ def display_loop(module, disp, width, height, fps):
         elif hasattr(module, "render_mfd_dynamic"):
             module.render_mfd_dynamic(pitch, roll, yaw, v_speed, alt, speed_3d, sats, course, vbat, current, home_dist, home_dir)
         elif hasattr(module, "render_map"):
-            module.render_map(yaw, v_speed, alt, lat, lon, speed_3d, sats, course, vbat, current, home_dist, home_dir)
+            module.render_map(yaw, v_speed, alt, lat, lon, speed_3d, speed, sats, course, vbat, current, home_dist, home_dir)
         elif hasattr(module, "render_info_dynamic"):
             module.render_info_dynamic(vbat, current, rssi, throttle)
 

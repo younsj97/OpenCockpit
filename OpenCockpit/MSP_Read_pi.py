@@ -94,18 +94,18 @@ def parse_altitude(p):
     return alt_cm/100.0, vario_cm_s/100.0
 
 def parse_gps(p):
-    fix, sats, lat, lon, alt, speed, course = struct.unpack("<BBiiiHH", p[:18])
+    fix, sats, lat, lon, alt, speed, course, hdop = struct.unpack("<BBiiHHHH", p[:18])
+
     if fix == 0:
-        return {
-            "lat": None, "lon": None,
-            "speed": None, "sats": sats,
-            "course": None
-        }
+        return {"lat": None, "lon": None, "speed": None,
+                "sats": sats, "course": None}
+
     return {
         "lat": lat / 1e7 if fix >= 2 else None,
         "lon": lon / 1e7 if fix >= 2 else None,
-        "speed": speed / 100.0 if fix >= 2 else None,
-        "sats": sats, "course": course
+        "speed": speed / 100.0 if fix >= 2 else None,   # m/s
+        "sats": sats,
+        "course": course / 10.0                         # degree
     }
 
 def parse_analog(p):
